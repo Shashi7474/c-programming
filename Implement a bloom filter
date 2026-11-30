@@ -1,0 +1,46 @@
+#include <stdio.h>
+#include <string.h>
+
+#define SIZE 100
+
+unsigned char bits[SIZE];
+
+unsigned int hash1(const char *s) {
+    unsigned int h = 5381;
+    while (*s)
+        h = h * 33 + (unsigned char)*s++;
+    return h % (SIZE * 8);
+}
+
+unsigned int hash2(const char *s) {
+    unsigned int h = 0;
+    while (*s)
+        h = h * 31 + (unsigned char)*s++;
+    return h % (SIZE * 8);
+}
+
+void add(const char *s) {
+    unsigned int a = hash1(s), b = hash2(s);
+    bits[a / 8] |= 1u << (a % 8);
+    bits[b / 8] |= 1u << (b % 8);
+}
+
+int possiblyContains(const char *s) {
+    unsigned int a = hash1(s), b = hash2(s);
+
+    return (bits[a / 8] & (1u << (a % 8))) &&
+           (bits[b / 8] & (1u << (b % 8)));
+}
+
+int main() {
+    add("apple");
+    add("banana");
+
+    printf("Apple: %s\n",
+           possiblyContains("apple") ? "Possibly present" : "Absent");
+
+    printf("Orange: %s\n",
+           possiblyContains("orange") ? "Possibly present" : "Absent");
+
+    return 0;
+}
