@@ -1,0 +1,59 @@
+#include <stdio.h>
+
+#define SIZE 10
+
+int table[SIZE];
+
+void initialize() {
+    for (int i = 0; i < SIZE; i++)
+        table[i] = -1;
+}
+
+void insert(int key) {
+    int index = key % SIZE;
+
+    for (int i = 0; i < SIZE; i++) {
+        int pos = (index + i) % SIZE;
+
+        if (table[pos] == -1) {
+            table[pos] = key;
+            return;
+        }
+    }
+
+    printf("Hash table full\n");
+}
+
+int search(int key) {
+    int index = key % SIZE;
+
+    for (int i = 0; i < SIZE; i++) {
+        int pos = (index + i) % SIZE;
+
+        if (table[pos] == -1)
+            return -1;
+
+        if (table[pos] == key)
+            return pos;
+    }
+
+    return -1;
+}
+
+int main() {
+    initialize();
+
+    insert(25);
+    insert(35);
+    insert(45);
+    insert(15);
+
+    int result = search(45);
+
+    if (result != -1)
+        printf("Found at index: %d", result);
+    else
+        printf("Not found");
+
+    return 0;
+}
