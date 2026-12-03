@@ -1,0 +1,79 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    char ch;
+    int freq;
+    struct Node *left, *right;
+};
+
+struct Node *newNode(char ch, int freq) {
+    struct Node *n = malloc(sizeof(struct Node));
+
+    if (!n)
+        return NULL;
+
+    n->ch = ch;
+    n->freq = freq;
+    n->left = n->right = NULL;
+
+    return n;
+}
+
+void printCodes(struct Node *root, int code[], int top) {
+    if (!root)
+        return;
+
+    if (root->left) {
+        code[top] = 0;
+        printCodes(root->left, code, top + 1);
+    }
+
+    if (root->right) {
+        code[top] = 1;
+        printCodes(root->right, code, top + 1);
+    }
+
+    if (!root->left && !root->right) {
+        printf("%c: ", root->ch);
+
+        for (int i = 0; i < top; i++)
+            printf("%d", code[i]);
+
+        printf("\n");
+    }
+}
+
+int main() {
+    struct Node *a = newNode('A', 5);
+    struct Node *b = newNode('B', 9);
+    struct Node *c = newNode('C', 12);
+    struct Node *d = newNode('D', 13);
+    struct Node *e = newNode('E', 16);
+    struct Node *f = newNode('F', 45);
+
+    struct Node *n1 = newNode('$', a->freq + b->freq);
+    n1->left = a;
+    n1->right = b;
+
+    struct Node *n2 = newNode('$', c->freq + d->freq);
+    n2->left = c;
+    n2->right = d;
+
+    struct Node *n3 = newNode('$', n1->freq + n2->freq);
+    n3->left = n1;
+    n3->right = n2;
+
+    struct Node *n4 = newNode('$', e->freq + n3->freq);
+    n4->left = e;
+    n4->right = n3;
+
+    struct Node *root = newNode('$', f->freq + n4->freq);
+    root->left = f;
+    root->right = n4;
+
+    int code[100];
+    printCodes(root, code, 0);
+
+    return 0;
+}
