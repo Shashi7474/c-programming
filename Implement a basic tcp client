@@ -1,0 +1,48 @@
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
+int main() {
+    int sock = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (sock < 0) {
+        perror("socket");
+        return 1;
+    }
+
+    struct sockaddr_in server = {0};
+
+    server.sin_family = AF_INET;
+    server.sin_port = htons(8080);
+
+    if (inet_pton(AF_INET, "127.0.0.1",
+                  &server.sin_addr) != 1) {
+        close(sock);
+        return 1;
+    }
+
+    if (connect(sock, (struct sockaddr *)&server,
+                sizeof(server)) < 0) {
+        perror("connect");
+        close(sock);
+        return 1;
+    }
+
+    char message[] = "Hello from C client";
+
+    send(sock, message, strlen(message), 0);
+
+    char response[1024] = {0};
+    int received = recv(sock, response,
+                        sizeof(response) - 1, 0);
+
+    if (received > 0) {
+        response[received] = '\0';
+        printf("Server: %s\n", response);
+    }
+
+    close(sock);
+    return 0;
+}
