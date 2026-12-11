@@ -1,0 +1,36 @@
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
+int main() {
+    int sock = socket(AF_INET, SOCK_DGRAM, 0);
+
+    if (sock < 0) {
+        perror("socket");
+        return 1;
+    }
+
+    struct sockaddr_in server = {0};
+
+    server.sin_family = AF_INET;
+    server.sin_port = htons(9000);
+
+    inet_pton(AF_INET, "127.0.0.1", &server.sin_addr);
+
+    char message[] = "Drone telemetry data";
+
+    ssize_t sent = sendto(
+        sock, message, strlen(message), 0,
+        (struct sockaddr *)&server, sizeof(server)
+    );
+
+    if (sent < 0)
+        perror("sendto");
+    else
+        printf("Sent %zd bytes\n", sent);
+
+    close(sock);
+    return 0;
+}
