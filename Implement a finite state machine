@@ -1,0 +1,47 @@
+#include <stdio.h>
+
+enum State {
+    IDLE,
+    ARMED,
+    FLYING,
+    LANDING,
+    ERROR
+};
+
+void transition(enum State *state, char event) {
+    switch (*state) {
+        case IDLE:
+            if (event == 'A') *state = ARMED;
+            break;
+
+        case ARMED:
+            if (event == 'T') *state = FLYING;
+            else if (event == 'E') *state = ERROR;
+            break;
+
+        case FLYING:
+            if (event == 'L') *state = LANDING;
+            else if (event == 'E') *state = ERROR;
+            break;
+
+        case LANDING:
+            if (event == 'D') *state = IDLE;
+            break;
+
+        case ERROR:
+            if (event == 'R') *state = IDLE;
+            break;
+    }
+}
+
+int main() {
+    enum State state = IDLE;
+    char events[] = {'A', 'T', 'L', 'D'};
+
+    for (int i = 0; i < 4; i++) {
+        transition(&state, events[i]);
+        printf("Current state: %d\n", state);
+    }
+
+    return 0;
+}
