@@ -1,0 +1,43 @@
+#include <stdio.h>
+#include <stdint.h>
+
+#define SIZE 8
+
+volatile uint8_t buffer[SIZE];
+volatile unsigned int writeIndex = 0;
+volatile unsigned int readIndex = 0;
+
+int writeData(uint8_t value) {
+    unsigned int next = (writeIndex + 1) % SIZE;
+
+    if (next == readIndex)
+        return 0;
+
+    buffer[writeIndex] = value;
+    writeIndex = next;
+
+    return 1;
+}
+
+int readData(uint8_t *value) {
+    if (readIndex == writeIndex)
+        return 0;
+
+    *value = buffer[readIndex];
+    readIndex = (readIndex + 1) % SIZE;
+
+    return 1;
+}
+
+int main() {
+    uint8_t value;
+
+    writeData(10);
+    writeData(20);
+    writeData(30);
+
+    while (readData(&value))
+        printf("Received: %u\n", value);
+
+    return 0;
+}
