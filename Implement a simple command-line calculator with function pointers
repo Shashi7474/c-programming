@@ -1,0 +1,42 @@
+#include <stdio.h>
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int subtract(int a, int b) {
+    return a - b;
+}
+
+int multiply(int a, int b) {
+    return a * b;
+}
+
+int divide(int a, int b) {
+    return b != 0 ? a / b : 0;
+}
+
+int main() {
+    int a, b, choice;
+
+    int (*operations[])(int, int) = {
+        add, subtract, multiply, divide
+    };
+
+    printf("Enter two numbers: ");
+    scanf("%d %d", &a, &b);
+
+    printf("1.Add 2.Subtract 3.Multiply 4.Divide\n");
+    scanf("%d", &choice);
+
+    if (choice < 1 || choice > 4 ||
+        (choice == 4 && b == 0)) {
+        printf("Invalid operation");
+        return 1;
+    }
+
+    printf("Result: %d",
+           operations[choice - 1](a, b));
+
+    return 0;
+}
