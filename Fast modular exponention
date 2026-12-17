@@ -1,0 +1,20 @@
+#include <stdio.h>
+
+long long modPow(long long a, long long b, long long m) {
+    long long result = 1;
+    a %= m;
+
+    while (b > 0) {
+        if (b % 2)
+            result = result * a % m;
+
+        a = a * a % m;
+        b /= 2;
+    }
+    return result;
+}
+
+int main() {
+    printf("%lld\n", modPow(2, 10, 1000));
+    return 0;
+}
