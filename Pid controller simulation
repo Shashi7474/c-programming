@@ -1,0 +1,32 @@
+#include <stdio.h>
+
+int main() {
+    double setpoint = 100;
+    double actual = 70;
+
+    double kp = 2.0;
+    double ki = 0.1;
+    double kd = 0.5;
+
+    double integral = 0;
+    double previousError = 0;
+    double dt = 0.1;
+
+    for (int i = 0; i < 20; i++) {
+        double error = setpoint - actual;
+
+        integral += error * dt;
+        double derivative = (error - previousError) / dt;
+
+        double output =
+            kp * error + ki * integral + kd * derivative;
+
+        actual += output * dt * 0.1;
+        previousError = error;
+
+        printf("Step %d: Actual = %.2f, Output = %.2f\n",
+               i + 1, actual, output);
+    }
+
+    return 0;
+}
