@@ -1,0 +1,55 @@
+#include <stdio.h>
+
+#define V 5
+
+int graph[V][V] = {
+    {0,1,0,0,0},
+    {0,0,1,0,0},
+    {1,0,0,1,0},
+    {0,0,0,0,1},
+    {0,0,0,0,0}
+};
+
+int disc[V], low[V], stack[V], top = -1;
+int inStack[V], timer = 0;
+
+void dfs(int u) {
+    disc[u] = low[u] = ++timer;
+
+    stack[++top] = u;
+    inStack[u] = 1;
+
+    for (int v = 0; v < V; v++) {
+        if (!graph[u][v]) continue;
+
+        if (!disc[v]) {
+            dfs(v);
+
+            if (low[v] < low[u])
+                low[u] = low[v];
+        } else if (inStack[v] && disc[v] < low[u]) {
+            low[u] = disc[v];
+        }
+    }
+
+    if (low[u] == disc[u]) {
+        printf("SCC: ");
+
+        int v;
+        do {
+            v = stack[top--];
+            inStack[v] = 0;
+            printf("%d ", v);
+        } while (v != u);
+
+        printf("\n");
+    }
+}
+
+int main() {
+    for (int i = 0; i < V; i++)
+        if (!disc[i])
+            dfs(i);
+
+    return 0;
+}
