@@ -1,0 +1,32 @@
+#include <stdio.h>
+
+int main() {
+    int rawInput[] = {
+        0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0
+    };
+
+    int stableState = 0;
+    int candidate = 0;
+    int count = 0;
+
+    const int threshold = 3;
+
+    for (int i = 0; i < 11; i++) {
+        int reading = rawInput[i];
+
+        if (reading != candidate) {
+            candidate = reading;
+            count = 1;
+        } else {
+            count++;
+        }
+
+        if (count >= threshold && stableState != candidate) {
+            stableState = candidate;
+            printf("Stable input changed to %d at sample %d\n",
+                   stableState, i);
+        }
+    }
+
+    return 0;
+}
