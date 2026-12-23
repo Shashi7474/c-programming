@@ -1,0 +1,144 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef enum { RED, BLACK } Color;
+
+typedef struct Node {
+    int data;
+    Color color;
+    struct Node *left, *right, *parent;
+} Node;
+
+Node *root = NULL;
+
+Node *create(int data) {
+    Node *n = malloc(sizeof(Node));
+    n->data = data;
+    n->color = RED;
+    n->left = n->right = n->parent = NULL;
+    return n;
+}
+
+void rotateLeft(Node *x) {
+    Node *y = x->right;
+    x->right = y->left;
+
+    if (y->left) y->left->parent = x;
+
+    y->parent = x->parent;
+
+    if (!x->parent) root = y;
+    else if (x == x->parent->left)
+        x->parent->left = y;
+    else x->parent->right = y;
+
+    y->left = x;
+    x->parent = y;
+}
+
+void rotateRight(Node *y) {
+    Node *x = y->left;
+    y->left = x->right;
+
+    if (x->right) x->right->parent = y;
+
+    x->parent = y->parent;
+
+    if (!y->parent) root = x;
+    else if (y == y->parent->left)
+        y->parent->left = x;
+    else y->parent->right = x;
+
+    x->right = y;
+    y->parent = x;
+}
+
+void fix(Node *z) {
+    while (z != root && z->parent->color == RED) {
+        Node *p = z->parent;
+        Node *g = p->parent;
+
+        if (p == g->left) {
+            Node *u = g->right;
+
+            if (u && u->color == RED) {
+                p->color = BLACK;
+                u->color = BLACK;
+                g->color = RED;
+                z = g;
+            } else {
+                if (z == p->right) {
+                    z = p;
+                    rotateLeft(z);
+                    p = z->parent;
+                    g = p->parent;
+                }
+
+                p->color = BLACK;
+                g->color = RED;
+                rotateRight(g);
+            }
+        } else {
+            Node *u = g->left;
+
+            if (u && u->color == RED) {
+                p->color = BLACK;
+                u->color = BLACK;
+                g->color = RED;
+                z = g;
+            } else {
+                if (z == p->left) {
+                    z = p;
+                    rotateRight(z);
+                    p = z->parent;
+                    g = p->parent;
+                }
+
+                p->color = BLACK;
+                g->color = RED;
+                rotateLeft(g);
+            }
+        }
+    }
+
+    root->color = BLACK;
+}
+
+void insert(int data) {
+    Node *z = create(data);
+    Node *p = NULL, *cur = root;
+
+    while (cur) {
+        p = cur;
+        cur = data < cur->data ? cur->left : cur->right;
+    }
+
+    z->parent = p;
+
+    if (!p) root = z;
+    else if (data < p->data) p->left = z;
+    else p->right = z;
+
+    if (!z->parent) z->color = BLACK;
+    else if (z->parent->parent) fix(z);
+}
+
+void inorder(Node *n) {
+    if (!n) return;
+
+    inorder(n->left);
+    printf("%d(%c) ", n->data,
+           n->color == RED ? 'R' : 'B');
+    inorder(n->right);
+}
+
+int main() {
+    insert(10);
+    insert(20);
+    insert(30);
+    insert(15);
+    insert(5);
+
+    inorder(root);
+    return 0;
+}
