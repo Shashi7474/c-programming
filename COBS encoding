@@ -1,0 +1,41 @@
+#include <stdio.h>
+
+int cobsEncode(unsigned char *in, int len,
+               unsigned char *out) {
+    int codeIndex = 0;
+    int writeIndex = 1;
+    unsigned char code = 1;
+
+    for (int i = 0; i < len; i++) {
+        if (in[i] == 0) {
+            out[codeIndex] = code;
+            codeIndex = writeIndex++;
+            code = 1;
+        } else {
+            out[writeIndex++] = in[i];
+            code++;
+
+            if (code == 0xFF) {
+                out[codeIndex] = code;
+                codeIndex = writeIndex++;
+                code = 1;
+            }
+        }
+    }
+
+    out[codeIndex] = code;
+    return writeIndex;
+}
+
+int main() {
+    unsigned char input[] = {10, 0, 20, 30, 0, 40};
+    unsigned char output[20];
+
+    int len = cobsEncode(input, sizeof(input), output);
+
+    for (int i = 0; i < len; i++)
+        printf("%02X ", output[i]);
+
+    printf("00\n");
+    return 0;
+}
